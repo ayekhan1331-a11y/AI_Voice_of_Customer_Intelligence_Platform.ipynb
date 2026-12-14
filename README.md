@@ -1,41 +1,58 @@
-# AI_Voice_of_Customer_Intelligence_Platform.ipynb
-The AI-driven VoC analytics solution covers all steps of review collection and analytics, which include analysis of 33,643 reviews using natural language processing, time series forecasting, customer churn prediction, and automated executive reporting.
-# 🚀 AI-Powered Voice of Customer Intelligence Platform
+# Voice of Customer Intelligence Platform
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1MBG3FoaBeAiWe7aYM-9Q1kOzT5LBD-57#scrollTo=wR1-G0lDW8_0)
+A Python notebook that combines customer feedback from three sources into one dataset and runs a first analysis pipeline on it: complaint categories, severity, a negative-feedback risk model, complaint search and a monthly volume forecast.
 
-## 📌 Project Overview
-Modern digital enterprises collect high volumes of unstructured feedback across multiple customer touchpoints—including app store reviews, ecommerce platforms, and social media channels. Traditional analytics rely on aggregated ratings (e.g., CSAT/NPS averages), which fail to expose underlying root causes, operational bottlenecks, or emerging dissatisfaction trends.
+## Project overview
 
-This platform bridges empirical statistical analysis with modern transformer NLP, predictive machine learning, and time-series forecasting. Built on a unified dataset of **33,643 customer interactions** from **Amazon, Google Play Store, and Twitter**, the pipeline automatically categorizes complaints, evaluates pain-point severity, predicts customer churn risk, and generates actionable executive decision reports.
+Average ratings (CSAT or NPS) show that customers are unhappy, but not why. This project combines Amazon reviews, Google Play reviews and Twitter customer support posts into a single dataset of **33,643 records**. It then groups complaints, scores how severe they are and models the risk of negative feedback.
 
----
+The notebook is an applied exploration. Several steps use simple rules instead of trained language models. The limitations are listed below.
 
-## 🔬 Academic Research Questions
-To align with German Master's research standards, this project addresses four core empirical questions:
-- **RQ1:** *Can machine learning classification architectures outperform traditional rule-based models in evaluating multi-channel feedback?*
-- **RQ2:** *To what extent can unstructured text features and pain-point severity predict customer churn risk?*
-- **RQ3:** *How accurately can time-series regression models forecast future customer complaint volume trends?*
-- **RQ4:** *How effectively can automated insight-extraction engines support enterprise business decision-making?*
+## Data
 
----
+| Source | File used in the notebook |
+|---|---|
+| Amazon reviews | `Amazon_Reviews.xlsx` |
+| Google Play Store reviews | `Play store reviews.xlsx` |
+| Twitter customer support posts | `Twitter Customer Services.xlsx` |
 
-## 🏗️ Platform Architecture & Core Modules
+The three files are standardised to a common schema (`feedback_id`, `source`, `created_at`, `rating_score`, `feedback_text`), combined and cleaned (rows without feedback text are dropped, links, mentions and non-letter characters are removed from the text).
 
-The platform is structured into **13 functional modules**:
+## What the notebook does
 
-```text
-AI-Powered Voice of Customer Intelligence Platform
-├── 1. Sentiment Engine (Multi-Channel VADER / Rule-Based Scoring)
-├── 2. Complaint Categorization (Delivery, Refunds, App Crashes, Payments)
-├── 3. Emerging Issue Detection (MoM Volume Trend Intelligence)
-├── 4. Customer Pain Point Severity Scoring (Low, Medium, High, Critical)
-├── 5. Root Cause Aggregation (Logistics, Software Bugs, Gateway Failures)
-├── 6. Executive Summary Generator (Automated LLM-style Report Building)
-├── 7. Customer Satisfaction Predictor (Random Forest Classification)
-├── 8. Churn-Risk Estimation (Probability-Based Risk Stratification)
-├── 9. AI Semantic Search Engine (TF-IDF Vector Space Querying)
-├── 10. Complaint Similarity Finder (Cosine Similarity Vector Matching)
-├── 11. Geographic & Channel Analytics (Platform Breakdown)
-├── 12. Time Series Forecasting (Random Forest Complaint Volume Regressor)
-└── 13. Executive Management Dashboard (Seaborn / Matplotlib Visual Panel)
+| Step | Method |
+|---|---|
+| 1. Sentiment label | Derived from the star rating (4 or 5 = positive, 3 = neutral, below 3 = negative). Twitter support posts have no rating and are treated as negative. |
+| 2. Complaint categories | Keyword rules (delivery, refunds, app crashes, payments, general queries) |
+| 3. Monthly trends | Complaint counts per month and category |
+| 4. Severity score | Rule-based (low, medium, high, critical) from category and keywords |
+| 5. Root cause label | Fixed mapping from category to a likely cause |
+| 6. Executive summary | Template filled with counts and percentages from the data |
+| 7. Negative-feedback risk | Random forest classifier using text length, category and severity. The predicted probability is used as a risk score. |
+| 8. Complaint search | TF-IDF vectors with cosine similarity (keyword-based search) |
+| 9. Volume forecast | Random forest regressor on the month index, predicting next month's complaint count |
+| 10. Dashboard | Seaborn and Matplotlib panels: sentiment by source, complaint categories, severity, risk levels |
+
+## How to run
+
+1. Open the notebook in Google Colab.
+2. Upload the three data files above.
+3. Run the notebook from top to bottom. The first part creates `Unified_Voice_of_Customer_Dataset.csv`, which the analysis cells then load.
+
+Libraries: pandas, NumPy, scikit-learn, Matplotlib, Seaborn.
+
+## Limitations
+
+- Sentiment labels come from star ratings, not from a language model. Twitter posts are labelled negative by assumption.
+- Categories, severity and root causes are rule-based, so they depend on the chosen keywords.
+- The risk model predicts negative feedback. It is not a churn model, because the data has no churn labels.
+- The risk model has no reported evaluation (no held-out metrics are shown), and its features come from the same rules that created the labels.
+- The forecast uses only the month index as input and has not been validated against a baseline.
+- Search is keyword-based (TF-IDF), not semantic.
+
+## Next steps
+
+- Replace rule-based sentiment and categories with trained models, for example a pretrained transformer or topic modelling, and compare them with the rule-based version.
+- Report proper evaluation (train/test split, precision, recall, F1) for the risk model.
+- Validate the forecast against a time series baseline such as seasonal naive or ARIMA.
+- Add real churn or repeat-contact labels if such data becomes available.
